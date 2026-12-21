@@ -49,7 +49,7 @@ Degree caps govern admission of new edges. They do not delete existing over-cap 
 
 ## Output fields and figure mapping
 
-`eval_games_v2.csv.gz` contains one game per row. Configuration fields include `exp`, `world`, `n`, `kind`, budget/cap/model information and `game`; outcomes include `final`, `mean`, `capital`, degree statistics and recommendation statistics. `game` is an index within a cell, not a globally unique ID. Reference arms are shared between experiments; the supplied figure script's configuration-key count is 828,998.
+`eval_games_v2.csv.gz` contains one game per row. Configuration fields include `exp`, `world`, `n`, `kind`, budget/cap/model information and `game`; outcomes include `final`, `mean`, `capital`, degree statistics and recommendation statistics. `game` is an index within a cell, not a globally unique ID. Reference arms are shared between experiments; deduplicating by effective run configuration (world, group size, initial network parameters, duration, planner, effective edit budget, degree cap, information protocol, internal model, and random-number seed) yields 804,820 distinct effective simulation runs across the 847,600 game records.
 
 **`mean_deg` in the evaluation CSV is the final mean degree.** The summary overwrites the similarly named initial-degree argument when rows are assembled. The initial setting is given by `grid()` and, for the context sweep, `ctx`: `er3` and `er8` use 3 and 8; the other contexts use the default 4.5. Use `p=0.3` for the E5 fixed-density setting. The archived output schema is preserved.
 
@@ -97,6 +97,6 @@ The manuscript explicitly excludes LEV from its main planner comparisons, and th
 
 ## Changes to the supplied source
 
-`engine2.py`, `runs2.py`, `figures.py`, `smoke_test.py` and `requirements.txt` are unchanged. In `calib2.py`, the worker initializer explicitly receives recommendation records for the acceptance bootstrap. Previously these records were inherited implicitly through `fork`, leaving them unset in spawned workers. The update changes process initialization only; the equations, objective functions, optimizer settings, random seeds and archived data are preserved. `test_spawn_bootstrap.py` tests the correction.
+`engine2.py`, `runs2.py`, `smoke_test.py` and `requirements.txt` are unchanged. `figures.py` has been updated to compute the exact effective-run deduplication count (`804,820` distinct runs across `847,600` records, replacing an earlier coarse configuration-key count of `828,998`) and refine figure legend/label formatting without altering any archived simulation data or summary table values. In `calib2.py`, the worker initializer explicitly receives recommendation records for the acceptance bootstrap. Previously these records were inherited implicitly through `fork`, leaving them unset in spawned workers. The update changes process initialization only; the equations, objective functions, optimizer settings, random seeds and archived data are preserved. `test_spawn_bootstrap.py` tests the correction.
 
 The release additionally supplies documentation, dependency pins, attribution, and integrity checks. Raw human records, participant-level reconstructed tables, manuscript files and internal review logs are not part of this repository.

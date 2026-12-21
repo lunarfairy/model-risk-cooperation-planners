@@ -122,7 +122,7 @@ ax.hist(s1b, bins=24, color=WCOL['cnt'], alpha=0.85, edgecolor='white', lw=0.3)
 ax.axvline(0, color='k', lw=0.6, ls=':')
 ax.set_xlabel(r'$s_1$, group bootstrap draws')
 ax.set_ylabel('Draws')
-ax.set_title(f"P($s_1$>0) = {T['s1_boot']['p_pos']:.2f}", loc='left')
+ax.set_title(f"{int((s1b > 0).sum())}/{len(s1b)} draws > 0 ({T['s1_boot']['p_pos']*100:.0f}%)", loc='left')
 letter(ax, 'B', dx=-0.3)
 ax = fig.add_subplot(gs[2])
 h = np.array([H[c] for c in COND]); hs = np.array([HSE[c] for c in COND])
@@ -284,7 +284,8 @@ ax.set_title('Local views retain most of the benefit', loc='left')
 hl = [Line2D([], [], marker='o', ls='', color=WCOL[w], ms=3.5, label=WNAME[w]) for w in ['pub', 'cnt', 'frac']]
 hl += [Line2D([], [], marker='o', ls='', color='#555555', ms=3.5, label='16 players'),
        Line2D([], [], marker='s', ls='', markerfacecolor='white', color='#555555', ms=3.5, label='64 players')]
-ax.legend(handles=hl, loc='lower left', fontsize=5.4, borderaxespad=0.1)
+ax.legend(handles=hl, loc='upper left', bbox_to_anchor=(0.01, 0.99), fontsize=5.3, borderaxespad=0.15,
+          frameon=True, facecolor='white', edgecolor='none', framealpha=0.92)
 ax.set_xlim(-0.65, 1.12)
 letter(ax, 'A', dx=-0.62)
 ax = fig.add_subplot(gs[1])
@@ -296,8 +297,8 @@ ax.set_xscale('log', base=2); ax.set_xticks([0.25, 0.5, 1, 2, 4]); ax.set_xtickl
 ax.axhline(1, color='#bbbbbb', lw=0.6); ax.axhline(0, color='k', lw=0.6, ls=':')
 ax.set_xlabel(r'Per-report privacy budget $\varepsilon$ (64 players)')
 ax.set_ylabel('Benefit retained')
-ax.set_title('Exact Bayesian denoising dominates plug-in', loc='left')
-ax.legend(handles=[Line2D([], [], color='#555555', ls='-', marker='o', ms=3, label='Bayesian posterior (corrected)'),
+ax.set_title('Bayesian denoising dominates plug-in', loc='left')
+ax.legend(handles=[Line2D([], [], color='#555555', ls='-', marker='o', ms=3, label='Bayesian posterior'),
                    Line2D([], [], color='#555555', ls='--', marker='^', ms=3, label='Plug-in reports')], loc='lower right', fontsize=5.6)
 letter(ax, 'B', dx=-0.22)
 fig.savefig(f'{OUT}/fig3_information.pdf'); fig.savefig(f'{OUT}/fig3_information.png')
@@ -372,7 +373,7 @@ ax.set_xscale('log', base=2); ax.set_yscale('log')
 ax.set_xticks([16, 32, 64, 128, 256, 512]); ax.set_xticklabels(['16', '32', '64', '128', '256', '512'])
 ax.set_yticks([10, 30, 100, 300]); ax.set_yticklabels(['10', '30', '100', '300'])
 ax.set_xlabel('Group size $n$'); ax.set_ylabel('Maximum final degree')
-ax.set_title('Unrationed planners build hubs far beyond the data', loc='left')
+ax.set_title('Uncapped planners build hubs far beyond the data', loc='left')
 ax.text(60, 11.2, 'largest degree in the experiment (15)', fontsize=5.5, color='#777777')
 ax.legend(handles=[Line2D([], [], color='#555555', marker='o', ms=3, label='Encouragement (unrationed)'),
                    Line2D([], [], color='#555555', ls='--', marker='s', ms=3, label=r'Model-based, $\rho$=1')] +
@@ -453,7 +454,7 @@ for (w, c, s), g in it.groupby(['world', 'cont', 'shared']):
                      I_mean_se=float(g.I_final.std() / np.sqrt(len(g))), I_abs_p95=float(g.I_final.abs().quantile(.95)),
                      mean_z2=float(np.nanmean(g.z2)), abs_single_effect=float(g.d1.abs().mean())))
 pd.DataFrame(diag).to_csv(f'{OUT}/tables/SI_selection_diagnostics.csv', index=False)
-fig, axs = plt.subplots(1, 3, figsize=(W2, 2.3), gridspec_kw=dict(wspace=1.05, left=0.07, right=0.975, bottom=0.2, top=0.85, width_ratios=[1, 1, 0.75]))
+fig, axs = plt.subplots(1, 3, figsize=(W2, 2.3), gridspec_kw=dict(wspace=1.05, left=0.07, right=0.975, bottom=0.22, top=0.85, width_ratios=[1, 1, 0.75]))
 ax = axs[0]
 for j, (w, K) in enumerate([('pub', 2), ('pub', 3), ('cnt', 2), ('cnt', 3)]):
     g = op[(op.world == w) & (op.K == K)]
@@ -461,17 +462,18 @@ for j, (w, K) in enumerate([('pub', 2), ('pub', 3), ('cnt', 2), ('cnt', 3)]):
         x = g[key].clip(-1, 1.05).dropna()
         ax.scatter(np.full(len(x), j + off) + np.random.default_rng(j).uniform(-0.08, 0.08, len(x)), x, s=1.5, color=col, alpha=0.3, lw=0)
         ax.plot([j + off - 0.1, j + off + 0.1], [np.median(x)] * 2, color='k', lw=1.1)
-ax.set_xticks(range(4)); ax.set_xticklabels(['Pub. K=2', 'Pub. K=3', 'Count K=2', 'Count K=3'], fontsize=5.6)
+ax.set_xticks(range(4)); ax.set_xticklabels(['Pub.\n$K$=2', 'Pub.\n$K$=3', 'Count\n$K$=2', 'Count\n$K$=3'], fontsize=5.6)
 ax.set_ylabel('Gain / best gain (clipped at −1)')
-ax.set_title('Stepwise greedy (blue) vs top-K (red)', loc='left'); letter(ax, 'A', dx=-0.25)
+ax.set_title('Stepwise greedy (blue) vs top-K (orange)', loc='left'); letter(ax, 'A', dx=-0.25)
 ax = axs[1]
 for j, w in enumerate(['pub', 'cnt']):
     g = gm[(gm.world == w) & (gm.den > 1e-6)]
     r = (g.num / g.den).clip(0.5, 1.5)
     ax.hist(r, bins=40, alpha=0.6, color=WCOL[w], label=WNAME[w])
 ax.axvline(1, color='k', lw=0.6, ls=':')
+ax.set_ylim(0, 2700)
 ax.set_xlabel('Sampled ratio of summed to joint marginal gains'); ax.set_ylabel('Samples')
-ax.legend(fontsize=5.4, loc='upper right'); ax.set_title('Local submodularity ratios', loc='left'); letter(ax, 'B', dx=-0.25)
+ax.legend(fontsize=5.1, loc='upper left', handlelength=1.4, borderaxespad=0.2); ax.set_title('Local submodularity ratios', loc='left'); letter(ax, 'B', dx=-0.25)
 ax = axs[2]
 labs = []
 for j, ((w, c, s), g) in enumerate(it.groupby(['world', 'cont', 'shared'])):
@@ -536,8 +538,9 @@ for w, col in zip(RW, ['#1b9e77', '#d95f02', '#7570b3']):
         q = a2[(a2.world == w) & (a2.lab == lab)].sort_values('Kc')
         axs[0].plot(q.Kc, q.final, ls=ls, marker='o', ms=2.2, color=col, label=RW[w] if lab == 'type_dd' else None)
 axs[0].set_xscale('log', base=2); axs[0].set_xticks([2, 4, 8, 16]); axs[0].set_xticklabels(['2', '4', '8', '16'])
+axs[0].set_ylim(-0.02, 1.03)
 axs[0].set_xlabel('Edits per round, $K$'); axs[0].set_ylabel('Final cooperation')
-axs[0].set_title('D–D-first (solid) vs random thinning (dashed)', loc='left', fontsize=6.3); axs[0].legend(fontsize=5.2, loc='lower right')
+axs[0].set_title('D–D-first (solid) vs random thinning (dashed)', loc='left', fontsize=6.3); axs[0].legend(fontsize=5.1, loc='upper left', borderaxespad=0.2)
 letter(axs[0], 'A', dx=-0.25)
 for w in ['pub', 'cnt', 'frac']:
     for k_, ls in [('enc_full', '-'), ('static', ':')]:
@@ -546,7 +549,7 @@ for w in ['pub', 'cnt', 'frac']:
 axs[1].set_xscale('log', base=2); axs[1].set_xticks([16, 32, 64, 128]); axs[1].set_xticklabels(['16', '32', '64', '128'])
 axs[1].set_xlabel('Group size $n$ (edge probability 0.3)'); axs[1].set_ylabel('Final cooperation')
 axs[1].set_title('Fixed-density scaling (solid: encouragement)', loc='left', fontsize=6.3); letter(axs[1], 'B', dx=-0.25)
-axs[1].legend(handles=[Line2D([], [], color=WCOL[w], label=WNAME[w]) for w in ['pub', 'cnt', 'frac']] + [Line2D([], [], color='#555555', ls=':', label='Static network')], fontsize=5.0, loc='lower left')
+axs[1].legend(handles=[Line2D([], [], color=WCOL[w], label=WNAME[w]) for w in ['pub', 'cnt', 'frac']] + [Line2D([], [], color='#555555', ls=':', label='Static network')], fontsize=4.9, loc='upper right', bbox_to_anchor=(1.02, 0.91), borderaxespad=0.1)
 imp = lev['importance_heldout']; ks = sorted(imp, key=lambda k: -imp[k][0])[:8]
 axs[2].barh(range(len(ks)), [imp[k][0] for k in ks], xerr=[imp[k][1] for k in ks], color='#777777', height=0.6)
 axs[2].set_yticks(range(len(ks))); axs[2].set_yticklabels(ks, fontsize=5.6); axs[2].invert_yaxis()
@@ -558,12 +561,29 @@ fig.savefig(f'{OUT}/figS3_robustness_lev.pdf'); fig.savefig(f'{OUT}/figS3_robust
 T['validation'] = VAL.to_dict('records')
 T['counts'] = cal['counts']
 T['games_total'] = int(len(ev)); T['games_by_exp'] = ev.exp.value_counts().to_dict()
-spec_cols = [c for c in ['exp', 'world', 'n', 'kind', 'K', 'rho', 'dcap', 'model', 'eps', 'use_hist', 'capital_known', 'radius', 'graph',
-                         'mean_deg', 'T', 'p', 'lev', 'skey', 'fam']]
-uq = ev.drop(columns=['exp', 'info', 'path', 's1', 'coop', 'acc', 'afford', 'accv', 'draw', 'fam_fit', 'cond', 'ctx'], errors='ignore')
-key = [c for c in ['world', 'n', 'kind', 'K', 'rho', 'dcap', 'model', 'eps', 'use_hist', 'capital_known', 'radius', 'graph', 'mean_deg', 'T', 'p', 'lev',
-                   'skey', 'game'] if c in uq]
-T['games_unique'] = int(uq[key].astype(str).drop_duplicates().shape[0])
+eff = ev.copy()
+ctx_s = eff['ctx'].fillna('') if 'ctx' in eff else pd.Series('', index=eff.index)
+eff['init_mean_deg'] = np.where(ctx_s == 'er3', 3.0, np.where(ctx_s == 'er8', 8.0, 4.5))
+eff['eff_graph'] = eff['graph'].fillna('er') if 'graph' in eff else 'er'
+eff['eff_T'] = eff['T'].fillna(15.0) if 'T' in eff else 15.0
+eff['eff_p'] = eff['p'].fillna(-1.0) if 'p' in eff else -1.0
+eff['eff_dcap'] = eff['dcap'].fillna(-1.0) if 'dcap' in eff else -1.0
+eff['eff_eps'] = eff['eps'].fillna(-1.0) if 'eps' in eff else -1.0
+eff['eff_use_hist'] = (eff['use_hist'].where(eff['use_hist'].notna(), True) if 'use_hist' in eff else True).astype(str)
+eff['eff_cap_known'] = (eff['capital_known'].where(eff['capital_known'].notna(), True) if 'capital_known' in eff else True).astype(str)
+eff['eff_radius'] = eff['radius'].fillna(-1.0) if 'radius' in eff else -1.0
+eff['eff_lev'] = eff['lev'].fillna('') if 'lev' in eff else ''
+eff['eff_skey'] = eff['skey'].fillna(eff['world']) if 'skey' in eff else eff['world']
+eff['eff_model'] = eff['model'].fillna('') if 'model' in eff else ''
+non_info = ~eff['kind'].isin(['mb', 'local', 'cand2'])
+eff.loc[non_info, 'eff_model'] = ''
+eff.loc[(eff['world'] == 'pub') & (eff['eff_model'] == 'match'), 'eff_model'] = 'pub'
+eff.loc[non_info, 'eff_use_hist'] = 'True'
+eff.loc[non_info, 'eff_cap_known'] = 'True'
+ekey = ['world', 'n', 'kind', 'K_eff', 'eff_dcap', 'eff_model', 'eff_eps', 'eff_use_hist',
+        'eff_cap_known', 'eff_radius', 'eff_graph', 'init_mean_deg', 'eff_T', 'eff_p', 'eff_lev',
+        'eff_skey', 'game']
+T['games_unique'] = int(eff.drop_duplicates(subset=ekey).shape[0])
 T['lev'] = {k: v for k, v in lev.items() if k != 'importance_heldout'}
 json.dump(T, open(f'{OUT}/tables/key_numbers.json', 'w'), indent=1, default=float)
 print('figures done', T['games_total'], T['games_unique'])
